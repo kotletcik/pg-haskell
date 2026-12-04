@@ -1,0 +1,1 @@
+module HaskLab.Query where
