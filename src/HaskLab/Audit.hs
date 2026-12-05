@@ -1,42 +1,42 @@
 module HaskLab.Audit
-  ( Audit (..)
-  , Reportable (..)
-  , tellAudit
-  , runAudit
-  , evalAudit
-  ) where
+    ( Audit (..)
+    , Reportable (..)
+    , tellAudit
+    , runAudit
+    , evalAudit
+    ) where
 
 --a - wynik obliczen, string - zapis wykonanych krokow
 data Audit a = Audit [String] a deriving (Show, Eq)
 
 --zmienia tylko wynik, zostawia liste logow bez zmian
 instance Functor Audit where
-  fmap f (Audit logs x) = Audit logs (f x)
+    fmap f (Audit logMsgs value) = Audit logMsgs (f value)
 
 --pakuje wartosc z pusta lista logow (pure) i skleja logi przy laczeniu funkcji z wartoscia (<*>)
 instance Applicative Audit where
-  pure = Audit []
-  (Audit l1 f) <*> (Audit l2 x) = Audit (l1 ++ l2) (f x)
+    pure value = Audit [] value
+    (Audit logF f) <*> (Audit logA a) = Audit (logF ++ logA) (f a)
 
 --wyciaga wynik x i przekazuje go do funkcji f
 instance Monad Audit where
-  return = pure
-  (Audit l1 x) >>= f =
-    let Audit l2 y = f x
-    --sklejenie dwoch list logow ze soba
-     in Audit (l1 ++ l2) y
+    return = pure
+    (Audit logA valueA) >>= functionB =
+        let Audit logB valueB = functionB valueA
+        --sklejenie dwoch list logow ze soba
+        in Audit (logA ++ logB) valueB
 
 --dodaje pojedynczy napis do listy logow, zwraca pusta krotke
 tellAudit :: String -> Audit ()
-tellAudit msg = Audit [msg] ()
+tellAudit logMsg = Audit [logMsg] ()
 
 --zwraca krotke wynik + liste logow
 runAudit :: Audit a -> (a, [String])
-runAudit (Audit logs x) = (x, logs)
+runAudit (Audit logMsgs value) = (value, logMsgs)
 
 --zwraca tylko wynik
 evalAudit :: Audit a -> a
-evalAudit (Audit _ x) = x
+evalAudit (Audit _ value) = value
 
 class Reportable a where
-  toReport :: a -> String
+    toReport :: a -> String
