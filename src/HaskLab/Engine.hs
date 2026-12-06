@@ -1,4 +1,6 @@
 module HaskLab.Engine where
+import HaskLab.Audit (Audit, Reportable (..), runAudit, tellAudit)
+
 
 divisors :: Integer -> [Integer]
 divisors n
@@ -25,20 +27,6 @@ classifyNumber n = case compare (aliquotSum n) n of
 isAbundant :: Integer -> Bool
 isAbundant n = n > 0 && aliquotSum n > n
 
--- Sprawdzenie, czy liczba a tworzy parę zaprzyjaźnioną (zwraca Just b lub Nothing)
-amicablePartner :: Integer -> Maybe Integer
-amicablePartner a
-    | a <= 1                               = Nothing
-    | b /= a && b > 1 && aliquotSum b == a = Just b
-    | otherwise                            = Nothing
-  where
-    b = aliquotSum a
-
--- Przykłady:
--- take 6 (filter isAbundant [1..]) ==> [12,18,20,24,30,36]
--- amicablePartner 220              ==> Just 284
--- amicablePartner 284              ==> Just 220
-
 -- Wydajny, nieskończony strumień liczb pierwszych w czystym Prelude
 primes :: [Integer]
 primes = 2 : 3 : filter isPrimeByStream [5, 7 ..]
@@ -63,7 +51,7 @@ isPrime n
         | otherwise                              = go (d + 6)
 
 -- Rozkład liczby n na listę par (czynnik pierwszy, wykładnik)
-primeFactors :: Integer -> [(Integer, Int)]
+primeFactors :: Integer -> [(Integer, Integer)]
 primeFactors n
     | n < 2     = []
     | otherwise = go n primes
@@ -90,27 +78,10 @@ toDigitsBase b n
     go 0 = []
     go m = let (q, r) = m `divMod` b in r : go q
 
--- Złożenie listy cyfr do liczby (schemat Hornera)
-fromDigitsBase :: Integer -> [Integer] -> Integer
-fromDigitsBase b = go 0
-  where
-    go acc []     = acc
-    go acc (d:ds) = acc `seq` go (acc * b + d) ds
-
 -- Czy liczba jest palindromem w systemie o podstawie b?
 isPalindromeBase :: Integer -> Integer -> Bool
 isPalindromeBase b n = let ds = toDigitsBase b n in ds == reverse ds
 
--- Kontrliczba (odwrócenie cyfr w systemie dziesiętnym; zera wiodące znikają automatycznie)
-reverseNumber :: Integer -> Integer
-reverseNumber = fromDigitsBase 10 . reverse . toDigitsBase 10
-
--- Wszystkie cykliczne rotacje listy (przydatne m.in. dla liczb pierwszych kołowych)
-rotations :: [a] -> [[a]]
-rotations xs = take (length xs) (iterate rotateOne xs)
-  where
-    rotateOne []     = []
-    rotateOne (y:ys) = ys ++ [y]
 
 -- Sprawdzenie monotoniczności ciągu (niemalejący lub nierosnący)
 isMonotonic :: Ord a => [a] -> Bool
@@ -130,3 +101,23 @@ pascalRows = iterate nextRow [1]
     nextRow row = zipWith (+) (0 : row) (row ++ [0])
 
 -- take 5 pascalRows ==> [[1],[1,1],[1,2,1],[1,3,3,1],[1,4,6,4,1]]
+
+data NumberProfile  = NumberProfile 
+    { numberValue :: Integer, 
+    numberClass :: NumberClass,
+    primeFactorsPairs :: [(Integer, Integer)],
+    palindrom10 :: Bool,
+    palindrom2 :: Bool
+    } deriving (Show, Eq)
+
+analyzeNumber :: Integer -> Audit NumberProfile
+analyzeNumber n = do
+  let numClass = (classifyNumber n)
+  tellAudit ("analizowana liczba " ++ show n)
+  let primePairs = (primeFactors n)
+  tellAudit ("czynniki pierwsze liczby " ++ show primePairs)
+  let palin10 = (isPalindromeBase 10 n )
+  tellAudit ("czy palindrom w systemie 10 " ++ show palin10)
+  let palin2 = (isPalindromeBase 2 n )
+  tellAudit ("czy palindrom w systemie 2 " ++ show palin2)
+  return (NumberProfile n numClass primePairs palin10 palin2)
