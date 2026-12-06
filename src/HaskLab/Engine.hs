@@ -1,7 +1,6 @@
 module HaskLab.Engine where
 import HaskLab.Audit (Audit, Reportable (..), tellAudit)
 
-
 divisors :: Integer -> [Integer]
 divisors n
     | n <= 0    = []
@@ -127,3 +126,31 @@ instance Reportable NumberProfile where
     toReport np =
       "Liczba " ++ show (numberValue np) ++ " | Klasa: " ++ show (numberClass np) ++ " | Czynniki pierwsze i ich ilosc: " ++ show (primeFactorsPairs np) 
       ++ " | Czy palindrom dziesietnie: " ++ show (palindrom10 np) ++ " | Czy palindrom dwojkowo: " ++ show (palindrom2 np) 
+
+-- w nawiasach najpierw skladamy 3 fcje w jedna, a nastepnie podajemy do tej jednej duze
+-- fcja sprawdza czy liczba jest niemonotoniczna
+nonmono :: Integer -> Bool
+nonmono n =
+  (not . isMonotonic . toDigitsBase 10) n
+
+-- funkcja sprawdza czy suma cyfr od lewej do srodka
+-- jest rowna sumie cyfr od prawej do konca
+-- zlozenie fcji tak jak wyzej
+balanced :: Integer -> Bool
+balanced n 
+-- "|" if, ktory sprawdza czy suma lewej strony liczby jest rowna prawej
+  | left == right = True
+  | otherwise = False
+  where
+    -- elements to pp lista cyfr, z ktorych sklada sie nasza liczba
+    elements = toDigitsBase 10 n
+    len = length elements
+    -- dodajemy plus jeden dla take, bo dzielenie zaokragla w dol, a my musimy wziac 
+    -- elementy od poczatkowego do srodkowego
+    howManyTake = (len + 1) `div` 2
+    howManyDrop = len `div` 2
+    -- tutaj pp wyznaczamy sumy dla przedzialu lewego i prawego
+    left = (sum . take howManyTake) elements
+    right = (sum . drop howManyDrop) elements
+
+
