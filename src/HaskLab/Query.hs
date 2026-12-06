@@ -15,7 +15,7 @@ module HaskLab.Query
 
 import qualified Data.List as L
 import HaskLab.Audit (Audit, Reportable (..), tellAudit)
-import HaskLab.Engine (fibonacci, isBalanced, isNonMono, isPalindromeBase, isPrime, primes)
+import HaskLab.Engine (fibonacci, balanced, nonmono, isPalindromeBase, isPrime, primes)
 import Text.Read (readMaybe)
 
 data StreamKind
@@ -194,8 +194,8 @@ compilePred :: Predicate -> (Integer -> Bool)
 compilePred PIsPrime = isPrime
 compilePred (PIsPalindrome base) = isPalindromeBase base
 compilePred (PModEq modulus remainder) = \num -> num `mod` modulus == remainder
-compilePred PBalanced = isBalanced
-compilePred PNonMono = isNonMono
+compilePred PBalanced = balanced
+compilePred PNonMono = nonmono
 
 streamOf :: StreamKind -> [Integer]
 streamOf KPrimes = primes
