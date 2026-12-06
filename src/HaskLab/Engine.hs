@@ -1,5 +1,5 @@
 module HaskLab.Engine where
-import HaskLab.Audit (Audit, Reportable (..), runAudit, tellAudit)
+import HaskLab.Audit (Audit, Reportable (..), tellAudit)
 
 
 divisors :: Integer -> [Integer]
@@ -57,7 +57,7 @@ primeFactors n
     | otherwise = go n primes
   where
     go 1 _ = []
-    go m ps@(p:restPs)
+    go m (p:restPs)
         | p * p > m      = [(m, 1)]
         | m `mod` p == 0 = let (e, m') = stripFactor m p 0
                            in (p, e) : go m' restPs
