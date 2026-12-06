@@ -112,8 +112,9 @@ data NumberProfile  = NumberProfile
 
 analyzeNumber :: Integer -> Audit NumberProfile
 analyzeNumber n = do
-  let numClass = (classifyNumber n)
   tellAudit ("analizowana liczba " ++ show n)
+  let numClass = (classifyNumber n)
+  tellAudit ("klasa liczby " ++ show numClass)
   let primePairs = (primeFactors n)
   tellAudit ("czynniki pierwsze liczby " ++ show primePairs)
   let palin10 = (isPalindromeBase 10 n )
@@ -121,3 +122,8 @@ analyzeNumber n = do
   let palin2 = (isPalindromeBase 2 n )
   tellAudit ("czy palindrom w systemie 2 " ++ show palin2)
   return (NumberProfile n numClass primePairs palin10 palin2)
+
+instance Reportable NumberProfile where
+    toReport np =
+      "Liczba " ++ show (numberValue np) ++ " | Klasa: " ++ show (numberClass np) ++ " | Czynniki pierwsze i ich ilosc: " ++ show (primeFactorsPairs np) 
+      ++ " | Czy palindrom dziesietnie: " ++ show (palindrom10 np) ++ " | Czy palindrom dwojkowo: " ++ show (palindrom2 np) 
