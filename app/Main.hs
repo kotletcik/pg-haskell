@@ -1,7 +1,7 @@
 module Main (main) where
 
 import HaskLab.Audit (Audit, Reportable (..), runAudit)
-import HaskLab.Engine (analyzeNumber, runVariant)
+import HaskLab.Engine (analyzeNumber, pythagorean)
 import HaskLab.Query (Command (..), evalQuery, parseCommand)
 import System.IO (hFlush, isEOF, stdout)
 
@@ -43,7 +43,7 @@ executeCommand :: Bool -> Command -> IO ()
 executeCommand traceOn cmd = case cmd of
     CmdAnalyze n -> printAudited traceOn (analyzeNumber n)
     CmdQuery q -> printAudited traceOn (evalQuery q)
-    CmdVariant arg -> printAudited traceOn (runVariant arg)
+    CmdVariant arg -> printAudited traceOn (pythagorean arg)
 
 --wyswietlanie wyniku
 printAudited :: Reportable a => Bool -> Audit a -> IO ()
