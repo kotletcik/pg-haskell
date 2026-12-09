@@ -106,6 +106,7 @@ parseCommand input = case words input of
         filterExpr <- parseFilterTokens rpnTokens
         Right (CmdQuery (Query agg source filterExpr))
 
+-- parsuje agregacje z tekstu
 parseAgg :: String -> Either String Aggregation
 parseAgg "list" = Right AggList
 parseAgg "count" = Right AggCount
@@ -126,12 +127,14 @@ parseSource ("upto" : limitStr : kindStr : rest) = do
 parseSource _ =
     Left "Uzycie: <list|count|sum|max> <take k s | upto lim s> [ONP]"
 
+-- parsuje rodzaj strumienia z tekstu
 parseStreamKind :: String -> Either String StreamKind
 parseStreamKind "primes" = Right KPrimes
 parseStreamKind "fib" = Right KFib
 parseStreamKind "nat" = Right KNat
 parseStreamKind text = Left ("Nieznany strumien: " ++ text)
 
+-- parsuje tokeny ONP do filtra
 parseFilterTokens :: [String] -> Either String FilterExpr
 parseFilterTokens [] = Right AlwaysTrue
 parseFilterTokens tokens = parseRpn tokens []
@@ -205,6 +208,7 @@ compileFilter (Or leftExpr rightExpr) =
         checkRight = compileFilter rightExpr
     in \num -> checkLeft num || checkRight num
 
+-- kompiluje pojedynczy predykat do funkcji filtrujacej
 compilePred :: Predicate -> (Integer -> Bool)
 compilePred PIsPrime = isPrime
 compilePred (PIsPalindrome base) = isPalindromeBase base
@@ -223,6 +227,7 @@ evalQuery (Query agg source expr) = do
             StreamTakeWhile limit kind -> filter matches (takeWhile (<= limit) (streamOf kind))
     return (aggregate agg filtered)
 
+-- zwraca nieskonczony strumien liczb dla wybranego rodzaju
 streamOf :: StreamKind -> [Integer]
 streamOf KPrimes = primes
 streamOf KFib = fibonacci
