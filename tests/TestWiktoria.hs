@@ -1,4 +1,4 @@
-module Main (main) where
+module TestWiktoria (wiktoriaTests) where
 
 import Data.Char (isSpace)
 import Data.List (isPrefixOf)
@@ -12,7 +12,6 @@ import HaskLab.Query
     , parseLetCommand
     , toListBST
     )
-import System.Exit (exitFailure, exitSuccess)
 
 -- funkcja pomocnicza: sprawdza, czy oczekiwany wynik (expected) jest rowny otrzymanemu (actual)
 -- zwraca True jesli test przeszedl, albo False i wypisuje blad w konsoli
@@ -213,15 +212,6 @@ testExamplesFile = do
           assertTrue "EXAMPLES.txt: drzewo BST nie jest puste po wykonaniu" (not (null (toListBST finalVars)))
         ]
 
--- punkt wejscia skryptu testowego: uruchamia wszystkie grupy testow i zlicza wyniki
-main :: IO ()
-main = do
-    -- wykonujemy kolejno wszystkie cztery zestawy testow i laczymy wyniki w jedna liste Bool
-    results <- fmap concat (sequence [testAudit, testBST, testMainLogic, testExamplesFile])
-    let passed = length (filter id results)
-        total = length results
-    putStrLn ("Podsumowanie: " ++ show passed ++ "/" ++ show total ++ " testow zakonczonych sukcesem.")
-    -- jesli wszystkie testy zwrocily True, konczymy program sukcesem (kod 0), inaczej bledem (kod 1)
-    if and results
-        then exitSuccess
-        else exitFailure
+-- uruchamia wszystkie zestawy testow Wiktorii i zwraca liste wynikow Bool
+wiktoriaTests :: IO [Bool]
+wiktoriaTests = fmap concat (sequence [testAudit, testBST, testMainLogic, testExamplesFile])
