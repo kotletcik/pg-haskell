@@ -24,9 +24,6 @@ classifyNumber n = case compare (aliquotSum n) n of
     EQ -> Perfect
     GT -> Abundant
 
-isAbundant :: Integer -> Bool
-isAbundant n = n > 0 && aliquotSum n > n
-
 -- Wydajny, nieskończony strumień liczb pierwszych w czystym Prelude
 primes :: [Integer]
 primes = 2 : 3 : filter isPrimeByStream [5, 7 ..]
@@ -94,14 +91,6 @@ isMonotonic xs = nonDecreasing xs || nonIncreasing xs
 fibonacci :: [Integer]
 fibonacci = 1 : 1 : zipWith (+) fibonacci (drop 1 fibonacci)
 
--- Nieskończony strumień kolejnych wierszy trójkąta Pascala (bez obliczania silni!):
-pascalRows :: [[Integer]]
-pascalRows = iterate nextRow [1]
-  where
-    nextRow row = zipWith (+) (0 : row) (row ++ [0])
-
--- take 5 pascalRows ==> [[1],[1,1],[1,2,1],[1,3,3,1],[1,4,6,4,1]]
-
 -- Dokładny całkowity pierwiastek kwadratowy floor(sqrt(n)) dla dowolnie dużych Integer
 isqrt :: Integer -> Integer
 isqrt n
@@ -111,12 +100,6 @@ isqrt n
   where
     go x = let next = (x + n `div` x) `div` 2
            in if next >= x then x else go next
-
--- Sprawdzenie, czy n jest dokładnym kwadratem liczby całkowitej (n = k^2):
-isPerfectSquare :: Integer -> Bool
-isPerfectSquare n
-    | n < 0     = False
-    | otherwise = let r = isqrt n in r * r == n
 
 data NumberProfile  = NumberProfile 
     { numberValue :: Integer, 
@@ -189,26 +172,25 @@ data PythagoreanThree  = PythagoreanThree
     bestThree :: Maybe (Integer, Integer, Integer)
     } deriving (Show, Eq)
 
--- pomocnicza do sprawdzania czy trojka jest pusta, bo nie da sie sprawdzac tego w ifie
-retThreeOrEmpty :: [a] -> Maybe a
-retThreeOrEmpty []      = Nothing
-retThreeOrEmpty (tab : _) = Just tab
 
 pythagorean :: Integer -> Audit PythagoreanThree
 pythagorean primary = do
     tellAudit ("Liczba, dla ktorej szukamy trojki: " ++ show primary)
-    tellAudit ("Liczba znalezionych trojek: " ++ show (length pairs))
-    let foundThree = retThreeOrEmpty (map snd sorted)
+    tellAudit ("Liczba znalezionych trojek: " ++ show (length threes))
+    let foundThree = threeOrEmpty sorted
+    tellAudit ("wszystkie trojki:" ++ show sorted)
     tellAudit ("znaleziona trojka: " ++ show foundThree) 
     return ( PythagoreanThree primary foundThree)
     
     where 
       threes = primitivePythagoreanTriples primary
-      pairs = [(x + y + z, (x, y, z)) | (x, y, z) <- threes]
-      sorted = reverse (L.sort pairs)
+      sumThreeElem (x, y, z) = x + y + z
+      sorted = reverse (L.sortOn sumThreeElem threes)
+      threeOrEmpty []      = Nothing
+      threeOrEmpty (tab : _) = Just tab
 
+
+-- wyswietlanie wyniku
 instance Reportable PythagoreanThree where
-    toReport (PythagoreanThree n Nothing) =
-        show n ++ " -> brak pierwotnej trojki o obwodzie <= " ++ show n
-    toReport (PythagoreanThree n (Just trojka)) =
-        show n ++ " -> " ++ show trojka
+    toReport (PythagoreanThree primary bestThree) =
+        show primary ++ " -> " ++ maybe ("nie ma trojki o obwodzie mniejszym/rownym " ++ show primary) show bestThree
