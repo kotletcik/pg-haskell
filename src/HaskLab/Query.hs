@@ -11,7 +11,14 @@ module HaskLab.Query
     , parseRpn
     , compileFilter
     , evalQuery
+    , parseLetCommand
+    , toListBST
+    , lookupBST
+    , insertBST
+    , BST (..)
     ) where
+
+import Data.Char (isSpace)
 
 import qualified Data.List as L
 import HaskLab.Audit (Audit, Reportable (..), tellAudit)
@@ -231,3 +238,51 @@ aggregate AggMax nums = ResMax (L.foldl' stepMax Nothing nums)
     stepMax :: Maybe Integer -> Integer -> Maybe Integer
     stepMax Nothing num = Just num
     stepMax (Just curMax) num = let nextMax = max curMax num in nextMax `seq` Just nextMax
+
+
+
+--------------------------------------------------------------------------
+-- wlasne binarne drzewo poszukiwan: przechowuje klucz, wartosc oraz lewe i prawe poddrzewo
+data BST k v
+    = Empty
+    | Node k v (BST k v) (BST k v)
+    deriving (Show, Eq)
+
+-- wstawia nowa zmienna do drzewa lub nadpisuje wartosc, jesli nazwa juz istnieje
+insertBST :: Ord k => k -> v -> BST k v -> BST k v
+insertBST key val Empty = Node key val Empty Empty
+insertBST key val (Node k v left right)
+    | key < k   = Node k v (insertBST key val left) right
+    | key > k   = Node k v left (insertBST key val right)
+    | otherwise = Node key val left right
+
+-- szuka wartosci w drzewie po nazwie zmiennej
+lookupBST :: Ord k => k -> BST k v -> Maybe v
+lookupBST _ Empty = Nothing
+lookupBST key (Node k v left right)
+    | key < k   = lookupBST key left
+    | key > k   = lookupBST key right
+    | otherwise = Just v
+
+-- przechodzi drzewo od lewej do prawej, zwracajac posortowana liste
+toListBST :: BST k v -> [(k, v)]
+toListBST Empty = []
+toListBST (Node k v left right) =
+    toListBST left ++ [(k, v)] ++ toListBST right
+
+-- dzieli tekst po let na nazwe zmiennej oraz sparsowane polecenie po=
+parseLetCommand :: String -> Either String (String, Command)
+parseLetCommand rest =
+    let trimmed = dropWhile isSpace rest
+        (rawName, afterName) = break (== '=') trimmed
+        -- usuwamy biale znaki z konca nazwy zmiennej
+        varName = reverse (dropWhile isSpace (reverse rawName))
+    in case afterName of
+        ('=' : rawCmd)
+            | null varName || any isSpace varName ->
+                Left "Niepoprawna nazwa zmiennej. Uzycie: :let <nazwa> = <polecenie>"
+            | otherwise -> do
+                cmd <- parseCommand rawCmd
+                Right (varName, cmd)
+        _ ->
+            Left "Brak znaku '='. Uzycie: :let <nazwa> = <polecenie>"

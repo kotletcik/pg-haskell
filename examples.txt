@@ -1,0 +1,11 @@
+:trace on
+analyze 284
+:let pierwsze = list take 5 primes palindrome 10 mod 4 1 AND
+:let suma_fib = sum upto 500 nat balanced nonmono AND
+:vars
+:show pierwsze
+pythagorean 30
+list take 5 primes palindrome 10 AND
+pythagorean 100
+:vars
+:quit

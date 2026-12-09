@@ -50,7 +50,7 @@ replLoop traceOn vars = do
                 -- wyswietlenie konkretnej zmiennej z drzewa BST
                 [":show", varName] -> do
                     case lookupBST varName vars of
-                        Just val -> putStrLn (varName ++ " = " ++ val)
+                        Just val -> putStrLn ("[BST] " ++ varName ++ " = " ++ val)
                         Nothing -> putStrLn ("[BLAD] Nie znaleziono zmiennej: " ++ varName)
                     replLoop traceOn vars
                 (":show" : _) -> do
@@ -68,7 +68,7 @@ replLoop traceOn vars = do
                             reportText <- executeCommand traceOn cmd
                             -- tworzymy zaktualizowane drzewo z nowa zmienna
                             let updatedVars = insertBST varName reportText vars
-                            putStrLn ("[INFO] Zapisano zmienna: " ++ varName)
+                            putStrLn ("[BST] Zapisano zmienna: " ++ varName)
                             replLoop traceOn updatedVars
                 _ -> case parseCommand line of --zapytanie do query
                     Left err -> do --query zwqrocilo blad
